@@ -11,6 +11,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import com.example.studytracker.model.studyActions
 import com.example.studytracker.ui.viewModel.StudyViewModel
+import androidx.compose.ui.platform.LocalContext
+import com.example.studytracker.util.ShareUtils
 
 @Composable
 fun HomeScreen(
@@ -19,6 +21,7 @@ fun HomeScreen(
     onSettingsClick: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     var showDialog by remember { mutableStateOf(false) }
     var customHours by remember { mutableStateOf("1") }
@@ -55,7 +58,7 @@ fun HomeScreen(
         Spacer(Modifier.height(24.dp))
 
         Text(
-            text = "Твой прогресс сегодня",
+            text = "Твой прогресс",
             style = MaterialTheme.typography.titleMedium
         )
 
@@ -80,6 +83,30 @@ fun HomeScreen(
         Text(
             text = "${(percentage * 100).toInt()}% цели выполнено"
         )
+
+        Spacer(Modifier.height(24.dp))
+
+        Button(
+            onClick = {
+                val shareText = """
+            Мой прогресс в StudyTrack
+
+            Имя: ${state.userName}
+            Подготовка: ${state.progress} часов
+            Дневная цель: ${state.dailyGoal} часов
+        """.trimIndent()
+
+                ShareUtils.shareProgress(
+                    context = context,
+                    userName = state.userName,
+                    progress = state.progress,
+                    goal = state.dailyGoal
+                )
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Поделиться прогрессом")
+        }
 
         Spacer(Modifier.height(24.dp))
 

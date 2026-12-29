@@ -2,16 +2,14 @@ package com.example.studytracker.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import com.example.studytracker.model.studyActions
 import com.example.studytracker.ui.viewModel.StudyViewModel
-import com.example.studytracker.util.ShareUtils
 
 @Composable
 fun DetailsScreen(
@@ -25,53 +23,71 @@ fun DetailsScreen(
         it.id == id
     } ?: return
 
-    val context = LocalContext.current
+
+    val savedNote = state.notes[id].orEmpty()
+
+
+    var noteText by rememberSaveable(id) {
+        mutableStateOf(savedNote)
+    }
+
+
+    LaunchedEffect(savedNote) {
+        noteText = savedNote
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(20.dp)
     ) {
-
         TextButton(onClick = onBack) {
             Text("Назад")
         }
 
         Spacer(Modifier.height(24.dp))
 
-        if (action != null) {
+        Text(
+            text = action.title,
+            style = MaterialTheme.typography.headlineLarge
+        )
 
-            Text(
-                text = action.title,
-                style = MaterialTheme.typography.headlineLarge
-            )
+        Spacer(Modifier.height(12.dp))
 
-            Spacer(Modifier.height(12.dp))
+        Text(
+            text = action.description,
+            style = MaterialTheme.typography.bodyLarge
+        )
 
-            Text(
-                text = action.description,
-                style = MaterialTheme.typography.bodyLarge
-            )
+        Spacer(Modifier.height(32.dp))
 
-            Spacer(Modifier.height(32.dp))
+        Text(
+            text = "Мои заметки",
+            style = MaterialTheme.typography.titleLarge
+        )
 
-            Button(
-                onClick = {
-                    ShareUtils.shareProgress(
-                        context = context,
-                        userName = state.userName,
-                        progress = state.progress,
-                        goal = state.dailyGoal
-                    )
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Поделиться")
-            }
+        Spacer(Modifier.height(12.dp))
 
-        } else {
+        OutlinedTextField(
+            value = noteText,
+            onValueChange = { noteText = it },
+            label = {
+                Text("Запиши важные мысли")
+            },
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 4,
+            maxLines = 8
+        )
 
-            Text("Направление не найдено")
+        Spacer(Modifier.height(16.dp))
+
+        Button(
+            onClick = {
+                viewModel.saveNote(id, noteText)
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Сохранить заметку")
         }
     }
 }

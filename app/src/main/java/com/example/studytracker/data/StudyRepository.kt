@@ -2,11 +2,13 @@ package com.example.studytracker.data
 
 
 import android.content.Context
+import androidx.datastore.dataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import com.example.studytracker.model.AppUiState
+import com.example.studytracker.model.studyActions
 
 private val Context.dataStore by preferencesDataStore(
     name = "study_settings"
@@ -30,7 +32,12 @@ class StudyRepository(
                 userName = preferences[Keys.USER_NAME] ?: "Студент",
                 dailyGoal = preferences[Keys.DAILY_GOAL] ?: 6,
                 progress = preferences[Keys.PROGRESS] ?: 0f,
-                isDarkTheme = preferences[Keys.DARK_THEME] ?: true
+                isDarkTheme = preferences[Keys.DARK_THEME] ?: true,
+                notes = studyActions.associate { action ->
+                    action.id to (
+                            preferences[stringPreferencesKey("note_${action.id}")] ?: ""
+                            )
+                }
             )
         }
 
@@ -59,6 +66,12 @@ class StudyRepository(
             preferences[Keys.USER_NAME] = name
             preferences[Keys.DAILY_GOAL] = goal
             preferences[Keys.DARK_THEME] = darkTheme
+        }
+    }
+
+    suspend fun saveNote(actionId: Int, note: String) {
+        context.dataStore.edit { preferences ->
+            preferences[stringPreferencesKey("note_$actionId")] = note
         }
     }
 }
