@@ -37,6 +37,12 @@ class StudyRepository(
                     action.id to (
                             preferences[stringPreferencesKey("note_${action.id}")] ?: ""
                             )
+                },
+                        descriptions = studyActions.associate { action ->
+                    action.id to (
+                            preferences[stringPreferencesKey("description_${action.id}")]
+                                ?: action.description
+                            )
                 }
             )
         }
@@ -72,6 +78,12 @@ class StudyRepository(
     suspend fun saveNote(actionId: Int, note: String) {
         context.dataStore.edit { preferences ->
             preferences[stringPreferencesKey("note_$actionId")] = note
+        }
+    }
+
+    suspend fun saveDescription(actionId: Int, description: String) {
+        context.dataStore.edit { preferences ->
+            preferences[stringPreferencesKey("description_$actionId")] = description
         }
     }
 }

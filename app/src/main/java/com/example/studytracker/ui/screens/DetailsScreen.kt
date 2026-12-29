@@ -26,6 +26,16 @@ fun DetailsScreen(
 
     val savedNote = state.notes[id].orEmpty()
 
+    val savedDescription = state.descriptions[id] ?: action.description
+
+    var descriptionText by rememberSaveable(id) {
+        mutableStateOf(savedDescription)
+    }
+
+    LaunchedEffect(savedDescription) {
+        descriptionText = savedDescription
+    }
+
 
     var noteText by rememberSaveable(id) {
         mutableStateOf(savedNote)
@@ -55,9 +65,33 @@ fun DetailsScreen(
         Spacer(Modifier.height(12.dp))
 
         Text(
-            text = action.description,
-            style = MaterialTheme.typography.bodyLarge
+            text = "Описание направления",
+            style = MaterialTheme.typography.titleLarge
         )
+
+        Spacer(Modifier.height(12.dp))
+
+        OutlinedTextField(
+            value = descriptionText,
+            onValueChange = { descriptionText = it },
+            label = {
+                Text("Измени описание направления")
+            },
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 2,
+            maxLines = 5
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        Button(
+            onClick = {
+                viewModel.saveDescription(id, descriptionText)
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Сохранить описание")
+        }
 
         Spacer(Modifier.height(32.dp))
 
@@ -72,7 +106,7 @@ fun DetailsScreen(
             value = noteText,
             onValueChange = { noteText = it },
             label = {
-                Text("Запиши важные мысли")
+                Text("Поле для заметок")
             },
             modifier = Modifier.fillMaxWidth(),
             minLines = 4,

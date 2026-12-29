@@ -177,7 +177,7 @@ fun HomeScreen(
                             )
 
                             Text(
-                                text = action.description,
+                                text = state.descriptions[action.id] ?: action.description,
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }

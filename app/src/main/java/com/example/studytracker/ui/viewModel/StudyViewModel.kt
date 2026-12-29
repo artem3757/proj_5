@@ -56,4 +56,10 @@ class StudyViewModel(
             repository.saveNote(actionId, note)
         }
     }
+
+    fun saveDescription(actionId: Int, description: String) {
+        viewModelScope.launch {
+            repository.saveDescription(actionId, description)
+        }
+    }
 }
